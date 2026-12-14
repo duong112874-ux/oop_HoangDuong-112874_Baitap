@@ -39,3 +39,27 @@ void phuong_tien::hien_thi() const {
          << " | " << gio_vao << "h | " << tg_do << "h"
          << " | Phi: $" << fixed << setprecision(2) << tinh_phi() << "\n";
 }
+class bai_xe {
+private:
+    int ma_bai;
+    char kich_thuoc;
+    int suc_chua;
+    int so_xe;
+    phuong_tien** ds_xe;
+
+    void mo_rong(int suc_chua_moi);
+
+public:
+    bai_xe();
+    bai_xe(int ma, char kt);
+    bai_xe(const bai_xe& other);             
+    bai_xe& operator=(const bai_xe& other);   
+    ~bai_xe();                               
+
+    int lay_ma() const;
+    bool them(const phuong_tien& v);
+    bool xoa(int ma_xe);
+    bool chua(int ma_xe) const;
+    void hien_thi() const;
+    bool co_loai(const string& loai, int& dem, double& tong) const;
+};
