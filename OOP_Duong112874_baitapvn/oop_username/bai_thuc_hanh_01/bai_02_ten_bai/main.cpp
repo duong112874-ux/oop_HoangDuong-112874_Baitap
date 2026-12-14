@@ -222,7 +222,7 @@ SystemInterface& SystemInterface::operator=(const SystemInterface& other) {
     for (int i = 0; i < suc_chua_bai; ++i) {
         if (i < so_bai && other.ds_bai[i] != nullptr)
             ds_bai[i] = new bai_xe(*other.ds_bai[i]);
-        else
+        else 
             ds_bai[i] = nullptr;
     }
     return *this;
