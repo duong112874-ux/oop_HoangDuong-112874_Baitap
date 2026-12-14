@@ -63,3 +63,341 @@ public:
     void hien_thi() const;
     bool co_loai(const string& loai, int& dem, double& tong) const;
 };
+bai_xe::bai_xe() : ma_bai(0), kich_thuoc('S'), suc_chua(1), so_xe(0) {
+    ds_xe = new phuong_tien*[suc_chua];
+    for (int i = 0; i < suc_chua; ++i) ds_xe[i] = nullptr;
+}
+bai_xe::bai_xe(int ma, char kt) : ma_bai(ma), kich_thuoc(kt), so_xe(0) {
+    suc_chua = (kt == 'S') ? 1 : (kt == 'M') ? 2 : 3;
+    ds_xe = new phuong_tien*[suc_chua];
+    for (int i = 0; i < suc_chua; ++i) ds_xe[i] = nullptr;
+}
+bai_xe::bai_xe(const bai_xe& other)
+    : ma_bai(other.ma_bai), kich_thuoc(other.kich_thuoc),
+      suc_chua(other.suc_chua), so_xe(other.so_xe) {
+    ds_xe = new phuong_tien*[suc_chua];
+    for (int i = 0; i < suc_chua; ++i) {
+        if (i < so_xe && other.ds_xe[i] != nullptr)
+            ds_xe[i] = new phuong_tien(*other.ds_xe[i]);
+        else
+            ds_xe[i] = nullptr;
+    }
+}
+
+bai_xe& bai_xe::operator=(const bai_xe& other) {
+    if (this == &other) return *this;
+    for (int i = 0; i < so_xe; ++i) {
+        delete ds_xe[i];
+        ds_xe[i] = nullptr;
+    }
+    delete[] ds_xe;
+    ds_xe = nullptr;
+    ma_bai = other.ma_bai;
+    kich_thuoc = other.kich_thuoc;
+    suc_chua = other.suc_chua;
+    so_xe = other.so_xe;
+
+    ds_xe = new phuong_tien*[suc_chua];
+    for (int i = 0; i < suc_chua; ++i) {
+        if (i < so_xe && other.ds_xe[i] != nullptr)
+            ds_xe[i] = new phuong_tien(*other.ds_xe[i]);
+        else
+            ds_xe[i] = nullptr;
+    }
+    return *this;
+}
+
+bai_xe::~bai_xe() {
+    for (int i = 0; i < so_xe; ++i) {
+        delete ds_xe[i];
+        ds_xe[i] = nullptr;
+    }
+    delete[] ds_xe;
+    ds_xe = nullptr;
+}
+
+void bai_xe::mo_rong(int suc_chua_moi) {
+    phuong_tien** mang_moi = new phuong_tien*[suc_chua_moi];
+    for (int i = 0; i < suc_chua_moi; ++i) mang_moi[i] = nullptr;
+    for (int i = 0; i < so_xe; ++i) mang_moi[i] = ds_xe[i];
+    delete[] ds_xe;
+    ds_xe = mang_moi;
+    suc_chua = suc_chua_moi;
+}
+
+int bai_xe::lay_ma() const { return ma_bai; }
+bool bai_xe::them(const phuong_tien& v) {
+    if (so_xe == suc_chua) {
+        mo_rong(suc_chua * 2);
+        cout << "[He thong] Bai " << ma_bai << " da mo rong suc chua len " << suc_chua << " cho.\n";
+    }
+    ds_xe[so_xe] = new phuong_tien(v);
+    ++so_xe;
+    return true;
+}
+bool bai_xe::xoa(int ma_xe) {
+    for (int i = 0; i < so_xe; ++i) {
+        if (ds_xe[i] != nullptr && ds_xe[i]->lay_ma_xe() == ma_xe) {
+            delete ds_xe[i];
+            ds_xe[i] = nullptr;
+            for (int j = i; j < so_xe - 1; ++j) {
+                ds_xe[j] = ds_xe[j + 1];
+            }
+            ds_xe[so_xe - 1] = nullptr;
+            --so_xe;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool bai_xe::chua(int ma_xe) const {
+    for (int i = 0; i < so_xe; ++i) {
+        if (ds_xe[i] != nullptr && ds_xe[i]->lay_ma_xe() == ma_xe)
+            return true;
+    }
+    return false;
+}
+void bai_xe::hien_thi() const {
+    cout << "Bai " << ma_bai << " [" << kich_thuoc << "] "
+         << so_xe << "/" << suc_chua << " xe\n";
+    for (int i = 0; i < so_xe; ++i) {
+        if (ds_xe[i] != nullptr) ds_xe[i]->hien_thi();
+    }
+}
+bool bai_xe::co_loai(const string& loai, int& dem, double& tong) const {
+    dem = 0;
+    tong = 0;
+    for (int i = 0; i < so_xe; ++i) {
+        if (ds_xe[i] != nullptr && ds_xe[i]->lay_loai_xe() == loai) {
+            ++dem;
+            tong += ds_xe[i]->tinh_phi();
+        }
+    }
+    return dem > 0;
+}
+class SystemInterface {
+private:
+    int suc_chua_bai;
+    int so_bai;
+    bai_xe** ds_bai;
+
+    void mo_rong_he_thong(int suc_chua_moi);
+
+public:
+    SystemInterface();
+    SystemInterface(const SystemInterface& other);              
+    SystemInterface& operator=(const SystemInterface& other);  
+    ~SystemInterface();                                        
+    void runMenu();
+};
+
+SystemInterface::SystemInterface() : suc_chua_bai(5), so_bai(0) {
+    ds_bai = new bai_xe*[suc_chua_bai];
+    for (int i = 0; i < suc_chua_bai; ++i) ds_bai[i] = nullptr;
+}
+
+SystemInterface::SystemInterface(const SystemInterface& other)
+    : suc_chua_bai(other.suc_chua_bai), so_bai(other.so_bai) {
+    ds_bai = new bai_xe*[suc_chua_bai];
+    for (int i = 0; i < suc_chua_bai; ++i) {
+        if (i < so_bai && other.ds_bai[i] != nullptr)
+            ds_bai[i] = new bai_xe(*other.ds_bai[i]);
+        else
+            ds_bai[i] = nullptr;
+    }
+}
+SystemInterface& SystemInterface::operator=(const SystemInterface& other) {
+    if (this == &other) return *this;
+
+    for (int i = 0; i < so_bai; ++i) {
+        delete ds_bai[i];
+        ds_bai[i] = nullptr;
+    }
+    delete[] ds_bai;
+    ds_bai = nullptr;
+    suc_chua_bai = other.suc_chua_bai;
+    so_bai = other.so_bai;
+    ds_bai = new bai_xe*[suc_chua_bai];
+    for (int i = 0; i < suc_chua_bai; ++i) {
+        if (i < so_bai && other.ds_bai[i] != nullptr)
+            ds_bai[i] = new bai_xe(*other.ds_bai[i]);
+        else
+            ds_bai[i] = nullptr;
+    }
+    return *this;
+}
+SystemInterface::~SystemInterface() {
+    for (int i = 0; i < so_bai; ++i) {
+        delete ds_bai[i];
+        ds_bai[i] = nullptr;
+    }
+    delete[] ds_bai;
+    ds_bai = nullptr;
+}
+void SystemInterface::mo_rong_he_thong(int suc_chua_moi) {
+    bai_xe** mang_moi = new bai_xe*[suc_chua_moi];
+    for (int i = 0; i < suc_chua_moi; ++i) mang_moi[i] = nullptr;
+    for (int i = 0; i < so_bai; ++i) mang_moi[i] = ds_bai[i];
+
+    delete[] ds_bai;
+    ds_bai = mang_moi;
+    suc_chua_bai = suc_chua_moi;
+}
+void SystemInterface::runMenu() {
+    int chon;
+    while (true) {
+        cout << "\n===== QUAN LY BAI DO XE =====\n";
+        cout << "1. Tao bai do\n";
+        cout << "2. Them xe\n";
+        cout << "3. Xoa bai do\n";
+        cout << "4. Lay xe ra\n";
+        cout << "5. Hien thi tat ca bai do\n";
+        cout << "6. Hien thi xe theo bai\n";
+        cout << "7. Liet ke xe theo loai\n";
+        cout << "8. Bao cao phi trung binh\n";
+        cout << "9. Thoat\n";
+        cout << "Chon: ";
+        cin >> chon;
+        switch (chon) {
+            case 1: {
+                int ma; char kt;
+                cout << "Ma bai: "; cin >> ma;
+                cout << "Kich thuoc (S/M/L): "; cin >> kt;
+                if (so_bai == suc_chua_bai) {
+                    mo_rong_he_thong(suc_chua_bai * 2);
+                    cout << "[He thong] Da mo rong suc chua he thong len " << suc_chua_bai << " bai.\n";
+                }
+                ds_bai[so_bai] = new bai_xe(ma, kt);
+                ++so_bai;
+                cout << "Da tao bai " << ma << "\n";
+                break;
+            }
+            case 2: {
+                if (so_bai == 0) {
+                    cout << "Chua co bai do nao!\n";
+                    break;
+                }
+                int ma_b, ma, gio, tg; string loai;
+                cout << "Ma bai muon gui: "; cin >> ma_b;
+                int vi_tri = -1;
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr && ds_bai[i]->lay_ma() == ma_b) {
+                        vi_tri = i;
+                        break;
+                    }
+                }
+                if (vi_tri == -1) {
+                    cout << "Khong tim thay bai " << ma_b << "\n";
+                    break;
+                }
+                cout << "Ma xe: "; cin >> ma;
+                cout << "Loai (Car/Motorcycle/Bicycle): "; cin >> loai;
+                cout << "Gio vao (0-23): "; cin >> gio;
+                cout << "Thoi luong (1-23): "; cin >> tg;
+                phuong_tien v(ma, loai, gio, tg);
+                ds_bai[vi_tri]->them(v);
+                cout << "Da them xe " << ma << " | Phi: $" << fixed << setprecision(2) << v.tinh_phi() << "\n";
+                break;
+            }
+            case 3: {
+                int ma;
+                cout << "Ma bai can xoa: "; cin >> ma;
+                bool ok = false;
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr && ds_bai[i]->lay_ma() == ma) {
+                        delete ds_bai[i];
+                        ds_bai[i] = nullptr;
+                        for (int j = i; j < so_bai - 1; ++j) {
+                            ds_bai[j] = ds_bai[j + 1];
+                        }
+                        ds_bai[so_bai - 1] = nullptr;
+                        --so_bai;
+                        ok = true;
+                        break;
+                    }
+                }
+                cout << (ok ? "Da xoa bai " : "Khong tim thay bai ") << ma << "\n";
+                break;
+            }
+            case 4: {
+                int ma;
+                cout << "Ma xe can lay ra: "; cin >> ma;
+                bool ok = false;
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr && ds_bai[i]->xoa(ma)) {
+                        ok = true;
+                        break;
+                    }
+                }
+                cout << (ok ? "Da lay xe ra\n" : "Khong tim thay xe\n");
+                break;
+            }
+            case 5: {
+                if (so_bai == 0) cout << "Chua co bai do nao.\n";
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr) ds_bai[i]->hien_thi();
+                }
+                break;
+            }
+            case 6: {
+                int ma;
+                cout << "Ma bai: "; cin >> ma;
+                bool ok = false;
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr && ds_bai[i]->lay_ma() == ma) {
+                        ds_bai[i]->hien_thi();
+                        ok = true;
+                        break;
+                    }
+                }
+                if (!ok) cout << "Khong tim thay bai " << ma << "\n";
+                break;
+            }
+            case 7: {
+                string loai;
+                cout << "Loai xe: "; cin >> loai;
+                int dem; double tong;
+                bool co = false;
+                for (int i = 0; i < so_bai; ++i) {
+                    if (ds_bai[i] != nullptr && ds_bai[i]->co_loai(loai, dem, tong)) {
+                        ds_bai[i]->hien_thi();
+                        co = true;
+                    }
+                }
+                if (!co) cout << "Khong co xe loai " << loai << "\n";
+                break;
+            }
+            case 8: {
+                string loai_arr[3] = {"Car", "Motorcycle", "Bicycle"};
+                for (int t = 0; t < 3; ++t) {
+                    int dem = 0; double tong = 0;
+                    int d; double s;
+                    for (int i = 0; i < so_bai; ++i) {
+                        if (ds_bai[i] != nullptr) {
+                            ds_bai[i]->co_loai(loai_arr[t], d, s);
+                            dem += d;
+                            tong += s;
+                        }
+                    }
+                    cout << loai_arr[t] << ": ";
+                    if (dem == 0) cout << "khong co xe\n";
+                    else cout << dem << " xe | TB: $" << fixed << setprecision(2) << tong / dem << "\n";
+                }
+                break;
+            }
+            case 9:
+                cout << "Dang giai phong bo nho va thoat...\n";
+                return;
+            default:
+                cout << "Lua chon khong hop le!\n";
+                break;
+        }
+    }
+}
+
+int main() {
+    SystemInterface sys;
+    sys.runMenu();
+    return 0;
+}
