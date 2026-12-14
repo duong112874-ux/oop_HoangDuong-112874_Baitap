@@ -34,3 +34,8 @@ double phuong_tien::tinh_phi() const {
     }
     return tong;
 }
+void phuong_tien::hien_thi() const {
+    cout << "  ID: " << ma_xe << " | " << loai_xe
+         << " | " << gio_vao << "h | " << tg_do << "h"
+         << " | Phi: $" << fixed << setprecision(2) << tinh_phi() << "\n";
+}
