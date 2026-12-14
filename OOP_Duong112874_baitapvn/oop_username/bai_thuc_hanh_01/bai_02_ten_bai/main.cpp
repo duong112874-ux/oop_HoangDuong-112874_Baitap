@@ -82,7 +82,7 @@ bai_xe::bai_xe(const bai_xe& other)
         else
             ds_xe[i] = nullptr;
     }
-}
+} 
 
 bai_xe& bai_xe::operator=(const bai_xe& other) {
     if (this == &other) return *this;
